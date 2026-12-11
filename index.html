@@ -253,7 +253,7 @@ const LOGO_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 </svg>`;
 (function(){
 "use strict";
-const VERSION='4';
+const VERSION='5';
 const conn=document.getElementById('conn');
 const PEOPLE={joe:'Joe',pay:'Payton'};
 const other=k=>k==='joe'?'pay':'joe';
@@ -278,6 +278,8 @@ if(window.firebase){
   firebase.initializeApp(FIREBASE_CONFIG);
   db=firebase.database().ref('pickle');
   let got=0;const ready=()=>{if(++got>=3){loaded=true}render();checkPop()};
+  // one-time stats reset (Dec 10): clears past hunts and any finished hunt; photos stay on the calendar
+  db.child('statsReset').transaction(v=>v===1?undefined:1,(err,ok)=>{if(ok)db.child('current').once('value').then(c=>{const cur=c.val(),upd={history:null,round:0};if(cur&&cur.foundAt)upd.current=null;else if(cur)upd['current/round']=1,upd.round=1;db.update(upd)})});
   db.child('current').on('value',s=>{state.current=s.val();ready()},err=>{conn.hidden=false;conn.textContent='Can’t reach the database: '+err.message});
   db.child('history').on('value',s=>{state.history=s.val()||{};ready()});
   db.child('round').on('value',s=>{state.round=s.val()||0;ready()});

@@ -63,6 +63,7 @@ main{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:0 calc(va
 .found:active{transform:translateY(3px);box-shadow:0 2px 0 #7a5410}
 .found.arm{background:linear-gradient(180deg,#e8303a,#a5161f);color:#fff;box-shadow:0 5px 0 #6d0c13}
 .found.ghost{background:transparent;color:var(--gold);border:2px solid var(--gold);box-shadow:none;font-size:18px;min-height:52px}
+.timer{font:800 clamp(44px,13vw,60px)/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;color:var(--cream);letter-spacing:1px;text-shadow:0 0 18px rgba(242,193,78,.45);padding:6px 22px;border-radius:18px;border:1px solid rgba(242,193,78,.4);background:rgba(0,0,0,.25)}
 .scrollcue{font-size:13px;opacity:.7;animation:nudge 2s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateY(5px)}}
 
@@ -122,6 +123,14 @@ details.sec[open] summary::after{content:"▴"}
 .door.shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .extra{margin-top:16px}
+.st{width:100%;border-collapse:separate;border-spacing:0;margin-top:14px;background:rgba(6,32,22,.55);border:1px solid rgba(242,193,78,.35);border-radius:16px;overflow:hidden;font-size:15px}
+.st th,.st td{padding:11px 10px;text-align:center;border-bottom:1px solid rgba(255,255,255,.08)}
+.st tbody tr:last-child th,.st tbody tr:last-child td{border-bottom:none}
+.st tbody th{text-align:left;font-weight:600;opacity:.85}
+.st td{font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.st thead th{font-size:14px;letter-spacing:.5px}
+.st .j{color:#ff6b72}.st .p{color:#7fb0ff}
+.stnote{font-size:13px;opacity:.7;text-align:center;margin:10px 0 0}
 .extra h3{margin:0 0 8px;font-size:15px;opacity:.85}
 
 /* bottom bar */
@@ -170,9 +179,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <div class="tinsel"></div>
       <section class="gift"><div class="in" id="card"></div></section>
       <div class="tinsel red"></div>
-      <div class="stats" id="stats"></div>
-      <details class="sec"><summary id="histSum">Past hunts</summary><div class="hist" id="hist"></div></details>
     </div>
+  </section>
+
+  <section class="page" id="p-stats" hidden>
+    <div class="adv-h"><h2 class="gold">Stats</h2><p>Who’s the real pickle pro?</p></div>
+    <div id="statsBody"></div>
+    <details class="sec" style="margin-top:16px"><summary id="histSum">Past hunts</summary><div class="hist" id="hist"></div></details>
   </section>
 
   <section class="page" id="p-advent" hidden>
@@ -185,6 +198,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <nav class="bar"><div class="in">
   <button type="button" class="tab" data-tab="pickle"><span class="e">🥒</span>The Pickle</button>
   <button type="button" class="tab" data-tab="advent"><span class="e">🎄</span>Advent Calendar</button>
+  <button type="button" class="tab" data-tab="stats"><span class="e">🏆</span>Stats</button>
 </div></nav>
 
 <input type="file" id="cam" accept="image/*" capture="user" hidden>
@@ -239,7 +253,7 @@ const LOGO_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 </svg>`;
 (function(){
 "use strict";
-const VERSION='3';
+const VERSION='4';
 const conn=document.getElementById('conn');
 const PEOPLE={joe:'Joe',pay:'Payton'};
 const other=k=>k==='joe'?'pay':'joe';
@@ -254,8 +268,8 @@ try{
   document.getElementById('snow').innerHTML=f;
 })();
 
-let state={current:null,history:{},round:0}, thumbs={}, me=null, tab='pickle', loaded=false, armFound=false, armTimer=null, hideAnyway=false, editing=false, lastClueKey=null, thumbsOn=false;
-try{const m=localStorage.getItem('pk-me');if(m==='joe'||m==='pay')me=m;const t=localStorage.getItem('pk-tab');if(t==='pickle'||t==='advent')tab=t}catch(e){}
+let state={current:null,history:{},round:0}, thumbs={}, me=null, tab='pickle', loaded=false, armFound=false, armTimer=null, armStart=false, hideAnyway=false, editing=false, lastClueKey=null, thumbsOn=false;
+try{const m=localStorage.getItem('pk-me');if(m==='joe'||m==='pay')me=m;const t=localStorage.getItem('pk-tab');if(t==='pickle'||t==='advent'||t==='stats')tab=t}catch(e){}
 
 // ---- storage: Firebase, or this phone only if Firebase can't load ----
 let db=null;
@@ -287,36 +301,49 @@ function watchThumbs(){if(thumbsOn||!db)return;thumbsOn=true;db.child('thumbs').
 
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function dur(ms){ms=Math.max(0,ms);const m=Math.round(ms/60000);if(m<1)return 'under a minute';if(m<60)return m+'m';const h=Math.floor(m/60);if(h<24)return h+'h '+(m%60)+'m';const d=Math.floor(h/24);return d+'d '+(h%24)+'h'}
+function dur(ms){ms=Math.max(0,ms);if(ms<60000)return Math.max(1,Math.round(ms/1000))+'s';const m=Math.round(ms/60000);if(m<60)return m+'m';const h=Math.floor(m/60);if(h<24)return h+'h '+(m%60)+'m';const d=Math.floor(h/24);return d+'d '+(h%24)+'h'}
 function when(t){const d=new Date(t);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
 function ago(t){const ms=Date.now()-t;return ms<60000?'just now':dur(ms)+' ago'}
 const huntId=h=>'h'+h.hiddenAt;
 
 // ---- opening screen ----
 const hero=document.getElementById('hero');
+const huntTime=h=>h.foundAt-(h.startedAt||h.hiddenAt);
+function clock(ms){ms=Math.max(0,ms);const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t/60)%60,sec=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(sec).padStart(2,'0')}
 function renderHero(){
   const c=state.current,active=c&&!c.foundAt;
-  const key=active?(c.hiddenAt+'|'+c.clue+'|'+Object.keys(c.hints||{}).length+'|'+(c.hider===me)+'|'+armFound):('none|'+(c&&c.foundAt)+'|'+me+'|'+(c&&c.photo));
-  if(key===lastClueKey)return;const animate=!lastClueKey||lastClueKey.split('|')[0]!==key.split('|')[0]||lastClueKey.split('|')[1]!==key.split('|')[1];lastClueKey=key;
+  const key=active?(c.hiddenAt+'|'+(c.startedAt?'go':'wait')+'|'+c.clue+'|'+Object.keys(c.hints||{}).length+'|'+(c.hider===me)+'|'+armFound+'|'+armStart):('none|'+(c&&c.foundAt)+'|'+me+'|'+(c&&c.photo));
+  if(key===lastClueKey)return;const k0=key.split('|'),l0=(lastClueKey||'').split('|');const animate=!lastClueKey||l0[0]!==k0[0]||l0[1]!==k0[1];lastClueKey=key;
   let h=`<div class="brand"><div class="logo">${LOGO_SVG}</div><h1>THE PICKLE!</h1></div>`;
   if(!loaded){hero.innerHTML=h+'<p class="meta">Loading…</p>';lastClueKey=null;return}
   if(active){
     const len=(c.clue||'').length,cls=len>70?'long':len>34?'mid':'';
     const hints=Object.entries(c.hints||{}).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
-    h+=`<div class="label">${esc(PEOPLE[c.hider])}'s clue${state.round?' · Hunt #'+state.round:''}</div>
-      <p class="gold clue ${cls}${animate?' pop-in':''}">${esc(c.clue)}</p>
-      ${hints.length?'<ul class="hints">'+hints.map(([id,x],i)=>`<li><b>Hint ${i+1}</b>${esc(x.text)}</li>`).join('')+'</ul>':''}
-      <div class="meta">Hidden ${ago(c.hiddenAt)}</div>`;
-    if(me&&c.hider===me)h+=`<button class="found ghost" type="button" disabled>You hid this one 🤫</button>`;
-    else h+=`<button class="found${armFound?' arm':''}" id="found" type="button">${armFound?'Tap again — say cheese! 📸':'Found it!'}</button>`;
+    const clueHtml=`<p class="gold clue ${cls}${animate?' pop-in':''}">${esc(c.clue)}</p>`+
+      (hints.length?'<ul class="hints">'+hints.map(([id,x],i)=>`<li><b>Hint ${i+1}</b>${esc(x.text)}</li>`).join('')+'</ul>':'');
+    const timer=c.startedAt?`<div class="timer" id="timer" data-start="${c.startedAt}">${clock(Date.now()-c.startedAt)}</div>`:'';
+    if(me&&c.hider===me){
+      h+=`<div class="label">Your clue${state.round?' · Hunt #'+state.round:''}</div>${clueHtml}`+
+        (c.startedAt?`<div class="label">${esc(PEOPLE[other(me)])}'s timer</div>${timer}`:`<div class="meta">${esc(PEOPLE[other(me)])} hasn’t opened the clue yet</div>`)+
+        `<button class="found ghost" type="button" disabled>You hid this one 🤫</button>`;
+    }else if(!c.startedAt){
+      h+=`<div class="label">${esc(PEOPLE[c.hider])} hid the pickle${state.round?' · Hunt #'+state.round:''}</div>
+        <p class="gold clue${animate?' pop-in':''}">The clue is in!</p>
+        <div class="meta">Hidden ${ago(c.hiddenAt)}</div>
+        <button class="found${armStart?' arm':''}" id="startHunt" type="button">${armStart?'Tap again — timer starts! ⏱️':'View clue &amp; start timer'}</button>`;
+    }else{
+      h+=`<div class="label">${esc(PEOPLE[c.hider])}'s clue${state.round?' · Hunt #'+state.round:''}</div>${clueHtml}${timer}
+        <button class="found${armFound?' arm':''}" id="found" type="button">${armFound?'Tap again — say cheese! 📸':'Found it!'}</button>
+        <div class="meta">The timer stops when your pickle selfie is saved</div>`;
+    }
   }else{
     h+=`<p class="gold clue mid${animate?' pop-in':''}">${NO_CLUE}</p>`;
-    if(c&&c.foundAt)h+=`<div class="meta">${esc(PEOPLE[c.foundBy])} found the last one in ${dur(c.foundAt-c.hiddenAt)}</div>`;
-    if(c&&c.foundAt&&me===c.foundBy&&!c.photo)h+=`<button class="found ghost" id="addPhoto" type="button">📸 Add your pickle selfie</button>`;
+    if(c&&c.foundAt)h+=`<div class="meta">${esc(PEOPLE[c.foundBy])} found the last one in ${dur(huntTime(c))}</div>`;
   }
   h+=`<div class="scrollcue">scroll for more ↓</div>`;
   hero.innerHTML=h;
 }
+setInterval(()=>{const t=document.getElementById('timer');if(t)t.textContent=clock(Date.now()-(+t.dataset.start))},1000);
 
 // ---- lower section ----
 const card=document.getElementById('card');
@@ -346,11 +373,31 @@ function renderCard(){
 }
 function allHunts(){const c=state.current;return Object.entries(state.history||{}).map(([id,x])=>({...x,_id:id})).concat(c&&c.foundAt?[{...c,_id:'current'}]:[]).sort((a,b)=>(b.hiddenAt||0)-(a.hiddenAt||0))}
 function renderStats(){
-  const all=allHunts(),found={joe:0,pay:0};let fastest=null;
-  all.forEach(x=>{if(found[x.foundBy]!=null)found[x.foundBy]++;const d=x.foundAt-x.hiddenAt;if(!fastest||d<fastest.d)fastest={d,by:x.foundBy}});
-  document.getElementById('stats').innerHTML=`<div class="stat"><b>${found.joe}</b><span>Joe found</span></div><div class="stat"><b>${found.pay}</b><span>Payton found</span></div><div class="stat"><b>${fastest?dur(fastest.d):'—'}</b><span>Fastest${fastest?' · '+PEOPLE[fastest.by]:''}</span></div>`;
+  const all=allHunts();
+  const sum=xs=>{if(!xs.length)return {n:0};const t=xs.map(huntTime).filter(x=>x>=0);return {n:xs.length,avg:t.reduce((a,b)=>a+b,0)/t.length,best:Math.min(...t),worst:Math.max(...t)}};
+  const P={joe:{found:all.filter(x=>x.foundBy==='joe'),hid:all.filter(x=>x.hider==='joe')},pay:{found:all.filter(x=>x.foundBy==='pay'),hid:all.filter(x=>x.hider==='pay')}};
+  const S={joe:sum(P.joe.found),pay:sum(P.pay.found),all:sum(all)};
+  const T=v=>v==null?'—':dur(v);
+  const row=(label,f)=>`<tr><th>${label}</th><td>${f('joe')}</td><td>${f('pay')}</td></tr>`;
+  document.getElementById('statsBody').innerHTML=`
+    <div class="stats">
+      <div class="stat"><b>${all.length}</b><span>Pickles found</span></div>
+      <div class="stat"><b>${T(S.all.avg)}</b><span>Average time</span></div>
+      <div class="stat"><b>${T(S.all.best)}</b><span>Best time</span></div>
+    </div>
+    <table class="st">
+      <thead><tr><th></th><th class="j">Joe</th><th class="p">Payton</th></tr></thead>
+      <tbody>
+        ${row('Pickles found',k=>P[k].found.length)}
+        ${row('Pickles hidden',k=>P[k].hid.length)}
+        ${row('Average time',k=>T(S[k].avg))}
+        ${row('Best time',k=>T(S[k].best))}
+        ${row('Worst time',k=>T(S[k].worst))}
+      </tbody>
+    </table>
+    ${all.length?`<p class="stnote">Overall worst time: ${T(S.all.worst)}. Times run from “View clue &amp; start timer” until the selfie is saved.</p>`:'<p class="stnote">No pickles found yet. Stats show up after the first hunt.</p>'}`;
   document.getElementById('histSum').textContent=`Past hunts (${all.length})`;
-  document.getElementById('hist').innerHTML=all.length?all.map(x=>`<div class="hitem"><q>${esc(x.clue)}</q><small>#${x.round||'?'} · ${PEOPLE[x.hider]} hid it ${when(x.hiddenAt)} · ${PEOPLE[x.foundBy]} found it in ${dur(x.foundAt-x.hiddenAt)}${x.photo?' · 📸':''}</small></div>`).join(''):'<div class="hitem" style="border:none;opacity:.75">No hunts yet.</div>';
+  document.getElementById('hist').innerHTML=all.length?all.map(x=>`<div class="hitem"><q>${esc(x.clue)}</q><small>#${x.round||'?'} · ${PEOPLE[x.hider]} hid it ${when(x.hiddenAt)} · ${PEOPLE[x.foundBy]} found it in ${dur(huntTime(x))}${x.photo?' · 📸':''}</small></div>`).join(''):'<div class="hitem" style="border:none;opacity:.75">No hunts yet.</div>';
 }
 
 // ---- advent calendar ----
@@ -383,10 +430,10 @@ function closePop(){document.getElementById('pop').hidden=true;checkPop()}
 function checkPop(){
   const c=state.current;if(!c||!me||!loaded||!document.getElementById('pop').hidden)return;const s=seenGet();
   if(c.foundAt&&c.hider===me&&!s['f'+c.hiddenAt]){seenSet('f'+c.hiddenAt);
-    openPop(`<div class="em">🥒🎉</div><h2>${esc(PEOPLE[c.foundBy])} found it!</h2><p>It took ${dur(c.foundAt-c.hiddenAt)}. Check the Advent Calendar for the selfie.</p><button class="big" id="popOk" type="button">Ho ho ho!</button>`);celebrate();return}
+    openPop(`<div class="em">🥒🎉</div><h2>${esc(PEOPLE[c.foundBy])} found it!</h2><p>It took ${dur(huntTime(c))}. Check the Advent Calendar for the selfie.</p><button class="big" id="popOk" type="button">Ho ho ho!</button>`);celebrate();return}
   if(!c.foundAt&&c.hider!==me&&!s['h'+c.hiddenAt]){seenSet('h'+c.hiddenAt);
-    openPop(`<div class="em">🎁</div><h2>A new pickle is hidden!</h2><p>${esc(PEOPLE[c.hider])} left you a clue at the top.</p><button class="big" id="popOk" type="button">Let’s hunt!</button>`);return}
-  if(!c.foundAt&&c.hider!==me){const last=Object.entries(c.hints||{}).sort((a,b)=>(b[1].at||0)-(a[1].at||0))[0];
+    openPop(`<div class="em">🎁</div><h2>A new pickle is hidden!</h2><p>The clue is in! Tap <b>View clue &amp; start timer</b> when you’re ready to hunt.</p><button class="big" id="popOk" type="button">Let’s hunt!</button>`);return}
+  if(!c.foundAt&&c.hider!==me&&c.startedAt){const last=Object.entries(c.hints||{}).sort((a,b)=>(b[1].at||0)-(a[1].at||0))[0];
     if(last&&!s['n'+last[0]]){seenSet('n'+last[0]);openPop(`<div class="em">💡</div><h2>New hint!</h2><p>${esc(last[1].text)}</p><button class="big" id="popOk" type="button">Got it</button>`)}}
 }
 
@@ -411,13 +458,16 @@ cam.addEventListener('change',()=>{
   const url=URL.createObjectURL(file),img=new Image();
   img.onload=()=>{
     try{
-      const full=shrink(img,1280,.72),thumb=squareThumb(img,240),id=huntId(hunt),at=hunt.foundAt||Date.now();
-      const meta={by:hunt.foundBy||me,hider:hunt.hider,clue:hunt.clue||'',at,took:hunt.foundAt?hunt.foundAt-hunt.hiddenAt:null};
+      const full=shrink(img,1280,.72),thumb=squareThumb(img,240),id=huntId(hunt),at=Date.now();
+      const live=state.current&&state.current.hiddenAt===hunt.hiddenAt&&!state.current.foundAt;
+      const foundAt=live?at:(hunt.foundAt||at),foundBy=live?me:(hunt.foundBy||me),took=foundAt-(hunt.startedAt||hunt.hiddenAt);
+      const meta={by:foundBy,hider:hunt.hider,clue:hunt.clue||'',at:foundAt,took};
       const upd={['photos/'+id]:{img:full,...meta},['thumbs/'+id]:{img:thumb,...meta}};
-      if(state.current&&state.current.hiddenAt===hunt.hiddenAt)upd['current/photo']=true;
-      else{const hk=Object.keys(state.history||{}).find(k=>state.history[k].hiddenAt===hunt.hiddenAt);if(hk)upd['history/'+hk+'/photo']=true}
+      if(live){upd['current/foundAt']=foundAt;upd['current/foundBy']=foundBy;upd['current/photo']=true;seenSet('f'+hunt.hiddenAt)}
+      else if(state.current&&state.current.hiddenAt===hunt.hiddenAt)upd['current/photo']=true;
       Promise.resolve(update(upd)).then(()=>{busy.hidden=true;URL.revokeObjectURL(url);
-        openPop(`<div class="em">📸</div><h2>Saved!</h2><img src="${thumb}" alt=""><p>Your pickle selfie is on the Advent Calendar.</p><div class="row"><button class="big" id="goAdvent" type="button">See the calendar 🎄</button></div><button class="link" id="popOk" type="button">Close</button>`)})
+        if(live)celebrate();
+        openPop(`<div class="em">📸</div><h2>${live?'Found in '+clock(took)+'!':'Saved!'}</h2><img src="${thumb}" alt=""><p>Your pickle selfie is on the Advent Calendar.</p><div class="row"><button class="big" id="goAdvent" type="button">See the calendar 🎄</button></div><button class="link" id="popOk" type="button">Close</button>`)})
       .catch(err=>{busy.hidden=true;alert('Couldn’t save the photo: '+err.message)});
     }catch(err){busy.hidden=true;alert('Couldn’t read that photo: '+err.message)}
   };
@@ -436,16 +486,18 @@ document.addEventListener('click',e=>{
     if(list.length)showPhotos(list.sort((a,b)=>b.at-a.at));else{t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake')}return}
   if(t.dataset.photo){const x=thumbs[t.dataset.photo];if(x)showPhotos([{id:t.dataset.photo,...x}]);return}
   const c=state.current;
-  if(t.id==='found'){
+  if(t.id==='startHunt'){
     if(!me){document.querySelector('.me').scrollIntoView({behavior:'smooth',block:'center'});alert('Pick Joe or Payton first (just below).');return}
+    if(!armStart){armStart=true;clearTimeout(armTimer);armTimer=setTimeout(()=>{armStart=false;renderHero()},3500);renderHero();return}
+    armStart=false;const now=Date.now(),hiddenAt=c.hiddenAt;
+    if(db)db.child('current').transaction(cur=>{if(!cur||cur.startedAt||cur.hiddenAt!==hiddenAt)return;cur.startedAt=now;cur.startedBy=me;return cur});
+    else update({'current/startedAt':now,'current/startedBy':me});
+    return}
+  if(t.id==='found'){
     if(!armFound){armFound=true;clearTimeout(armTimer);armTimer=setTimeout(()=>{armFound=false;renderHero()},3500);renderHero();return}
-    armFound=false;const now=Date.now(),hiddenAt=c.hiddenAt,hunt={...c,foundAt:now,foundBy:me};
-    seenSet('f'+hiddenAt);
-    openCamera(hunt); // must happen right inside the tap for the camera to open
-    const mark=cur=>{if(!cur||cur.foundAt||cur.hiddenAt!==hiddenAt)return;cur.foundAt=now;cur.foundBy=me;return cur};
-    if(db)db.child('current').transaction(mark);else update({'current/foundAt':now,'current/foundBy':me});
-    celebrate();return}
-  if(t.id==='addPhoto'){openCamera(c);return}
+    armFound=false;renderHero();
+    openCamera({...c}); // must happen right inside the tap for the camera to open
+    return}
   if(t.id==='postClue'){
     const clue=document.getElementById('clueIn').value.trim();if(!clue){document.getElementById('clueIn').focus();return}
     const round=(state.round||0)+1,cur={hider:me,clue,hiddenAt:Date.now(),round},upd={current:cur,round};

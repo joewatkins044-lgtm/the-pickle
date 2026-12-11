@@ -12,80 +12,92 @@
 <meta name="apple-mobile-web-app-title" content="THE PICKLE!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f3b2a">
-<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Mountains+of+Christmas:wght@700&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--pine:#0f3b2a;--pine2:#165238;--red:#c8202b;--red2:#8f121b;--gold:#f2c14e;--cream:#fbf6ec;--ink:#2a2420;--soft:#7a6e63;--pickle:#5f9a2e;--joe:#c8202b;--pay:#2f6fdb}
+:root{--pine:#0f3b2a;--red:#c8202b;--red2:#8f121b;--gold:#f2c14e;--gold2:#b8841c;--cream:#fbf6ec;--ink:#2a2420;--soft:#7a6e63;--pickle:#5f9a2e;
+  --goldgrad:linear-gradient(135deg,#9c6f12 0%,#f7e08a 22%,#c9962a 40%,#fff3c4 55%,#b8841c 72%,#f2d27a 88%,#8a5f0c 100%);
+  --rib:12px;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--pine)}
+html,body{background:var(--pine);overflow-x:hidden}
 body{margin:0;color:var(--cream);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:hidden;
   background:radial-gradient(120% 70% at 50% 0%,#1d6a47 0%,var(--pine) 60%,#0a2a1e 100%) fixed}
-main{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:0 14px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
 
-/* string of lights */
-.lights{position:relative;z-index:3;height:64px;margin-top:env(safe-area-inset-top);overflow:hidden}
-.lights svg{width:100%;height:64px;display:block}
+/* gold ribbon around the whole screen + bow in the corner */
+.frame{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden}
+.frame i{position:absolute;background:var(--goldgrad);box-shadow:0 0 10px rgba(242,193,78,.45)}
+.frame .t{top:0;left:0;right:0;height:calc(var(--rib) + var(--sat))}
+.frame .b{bottom:0;left:0;right:0;height:calc(var(--rib) + var(--sab))}
+.frame .l{top:0;bottom:0;left:0;width:var(--rib)}
+.frame .r{top:0;bottom:0;right:0;width:var(--rib)}
+.frame i::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(255,255,255,.25) 18px 20px)}
+.bow{position:absolute;z-index:46;pointer-events:none;top:calc(var(--sat) - 18px);right:-16px;width:118px;height:118px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+
+main{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:0 calc(var(--rib) + 12px) calc(100px + var(--sab))}
+.page[hidden]{display:none}
+
+/* lights + snow */
+.lights{position:relative;z-index:3;height:60px;margin:calc(var(--sat) + var(--rib)) calc(var(--rib) * -1) 0;overflow:hidden}
+.lights svg{width:100%;height:60px;display:block}
 .bulb{animation:tw 1.6s ease-in-out infinite alternate}
 .bulb:nth-of-type(3n){animation-delay:.5s}.bulb:nth-of-type(3n+1){animation-delay:1s}
 @keyframes tw{from{opacity:.45}to{opacity:1}}
-
-/* falling snow */
 .snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
-.snow i{position:absolute;top:-12px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.75;animation:fall linear infinite}
+.snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:fall linear infinite}
 @keyframes fall{to{transform:translate3d(var(--dx),110vh,0)}}
 
-header{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:-6px}
-.logo{width:128px;height:128px;background:var(--cream);border-radius:50%;padding:8px;box-shadow:0 0 0 5px var(--gold),0 0 0 10px var(--red),0 12px 30px rgba(0,0,0,.35);animation:bob 3.5s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-4px) rotate(-2deg)}}
-.logo svg{width:100%;height:100%}
-h1{margin:14px 0 0;font:700 clamp(44px,13vw,64px)/1 "Mountains of Christmas",Georgia,serif;color:var(--cream);text-shadow:0 3px 0 var(--red2),0 0 18px rgba(242,193,78,.45);letter-spacing:1px}
-.sub{font-size:14px;opacity:.8}
+/* opening screen */
+.hero{min-height:calc(100svh - var(--sat) - var(--sab) - 150px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:4px 0 10px}
+.brand{display:flex;align-items:center;gap:10px;margin-top:-4px}
+.brand .logo{width:54px;height:54px;background:var(--cream);border-radius:50%;padding:3px;box-shadow:0 0 0 3px var(--gold),0 0 0 6px var(--red)}
+.brand .logo svg{width:100%;height:100%}
+.brand h1{margin:0;font:700 34px/1 "Mountains of Christmas",Georgia,serif;text-shadow:0 2px 0 var(--red2)}
+.label{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);opacity:.9}
+.gold{font-family:"Great Vibes","Snell Roundhand","Apple Chancery",cursive;font-weight:400;line-height:1.15;margin:0;padding:0 6px;overflow-wrap:anywhere;
+  color:var(--gold);background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35)) drop-shadow(0 0 14px rgba(242,193,78,.35))}
+.clue{font-size:clamp(42px,12vw,64px)}
+.clue.mid{font-size:clamp(36px,10vw,52px)}.clue.long{font-size:clamp(30px,8.5vw,42px)}
+.pop-in{animation:popin .9s cubic-bezier(.2,1.5,.35,1) both}
+@keyframes popin{0%{transform:scale(.4) translateY(20px);opacity:0;filter:blur(6px)}100%{transform:none;opacity:1}}
+.meta{font-size:14px;opacity:.8}
+.hints{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;width:100%}
+.hints li{background:rgba(0,0,0,.25);border:1px solid rgba(242,193,78,.35);border-radius:12px;padding:8px 12px;font-size:16px;overflow-wrap:anywhere}
+.hints li b{display:block;color:var(--gold);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+.found{appearance:none;border:none;min-width:220px;min-height:64px;padding:0 34px;border-radius:999px;font:800 24px Rubik,sans-serif;color:#3a2604;cursor:pointer;touch-action:manipulation;
+  background:var(--goldgrad);box-shadow:0 5px 0 #7a5410,0 10px 26px rgba(0,0,0,.35);letter-spacing:.5px}
+.found:active{transform:translateY(3px);box-shadow:0 2px 0 #7a5410}
+.found.arm{background:linear-gradient(180deg,#e8303a,#a5161f);color:#fff;box-shadow:0 5px 0 #6d0c13}
+.found.ghost{background:transparent;color:var(--gold);border:2px solid var(--gold);box-shadow:none;font-size:18px;min-height:52px}
+.scrollcue{font-size:13px;opacity:.7;animation:nudge 2s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(5px)}}
 
-/* tinsel garland */
-.tinsel{height:26px;background:
-  radial-gradient(circle at 50% 0,transparent 11px,var(--gold) 12px,#ffe9a3 14px,var(--gold) 16px,transparent 17px) 0 -4px/34px 26px repeat-x;
-  filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));opacity:.95}
-.tinsel.red{background:
-  radial-gradient(circle at 50% 0,transparent 11px,var(--red) 12px,#ff6b72 14px,var(--red) 16px,transparent 17px) 17px -4px/34px 26px repeat-x}
-
+/* lower section */
+.lower{display:flex;flex-direction:column;gap:16px}
+.tinsel{height:26px;background:radial-gradient(circle at 50% 0,transparent 11px,var(--gold) 12px,#ffe9a3 14px,var(--gold) 16px,transparent 17px) 0 -4px/34px 26px repeat-x;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.tinsel.red{background:radial-gradient(circle at 50% 0,transparent 11px,var(--red) 12px,#ff6b72 14px,var(--red) 16px,transparent 17px) 17px -4px/34px 26px repeat-x}
 .me{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px}
 .toggle{display:flex;background:rgba(0,0,0,.25);border-radius:999px;padding:4px}
 .toggle button{appearance:none;border:none;background:none;color:var(--cream);font:700 15px Rubik,sans-serif;padding:8px 18px;border-radius:999px;cursor:pointer;touch-action:manipulation}
-.toggle button.on.joe{background:var(--joe)}.toggle button.on.pay{background:var(--pay)}
-
-/* gift-wrapped card */
-.gift{position:relative;background:var(--cream);color:var(--ink);border-radius:20px;padding:30px 20px 22px;box-shadow:0 14px 34px rgba(0,0,0,.35);overflow:hidden}
-.gift::before{content:"";position:absolute;top:0;bottom:0;left:22px;width:14px;background:linear-gradient(90deg,var(--red2),var(--red),var(--red2));opacity:.9}
+.toggle button.on.joe{background:var(--red)}.toggle button.on.pay{background:#2f6fdb}
+.gift{position:relative;background:var(--cream);color:var(--ink);border-radius:20px;padding:30px 18px 20px;box-shadow:0 14px 34px rgba(0,0,0,.35);overflow:hidden}
+.gift::before{content:"";position:absolute;top:0;bottom:0;left:20px;width:14px;background:linear-gradient(90deg,var(--red2),var(--red),var(--red2));opacity:.9}
 .gift::after{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:repeating-linear-gradient(45deg,var(--red) 0 10px,var(--cream) 10px 20px,var(--pickle) 20px 30px,var(--cream) 30px 40px)}
-.gift .in{position:relative;padding-left:30px;display:flex;flex-direction:column;gap:12px}
+.gift .in{position:relative;padding-left:28px;display:flex;flex-direction:column;gap:12px}
 .tag{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;background:var(--pine);color:var(--cream);font-weight:700;font-size:13px;letter-spacing:.5px;text-transform:uppercase;border-radius:6px 999px 999px 6px;padding:5px 14px 5px 10px}
 .tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cream)}
-.who-line{font-size:14px;color:var(--soft)}
-.clue{font:700 clamp(24px,7vw,32px)/1.2 Rubik,sans-serif;color:var(--ink);overflow-wrap:anywhere;margin:0}
-.clue::before{content:"“";color:var(--red)}.clue::after{content:"”";color:var(--red)}
-.hints{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
-.hints li{background:#f1e8d6;border-radius:10px;padding:8px 12px;font-size:16px;overflow-wrap:anywhere}
-.hints li b{color:var(--red);font-size:12px;text-transform:uppercase;letter-spacing:.5px;display:block}
-.big{appearance:none;border:none;width:100%;min-height:64px;border-radius:18px;font:800 22px Rubik,sans-serif;cursor:pointer;touch-action:manipulation;color:#fff;
-  background:linear-gradient(180deg,#77b83c,#4b8423);box-shadow:0 5px 0 #2f5a17,0 10px 22px rgba(0,0,0,.25);letter-spacing:.5px}
-.big:active{transform:translateY(3px);box-shadow:0 2px 0 #2f5a17}
-.big.arm{background:linear-gradient(180deg,#e8303a,#a5161f);box-shadow:0 5px 0 #6d0c13}
-.big.red{background:linear-gradient(180deg,#e8303a,#a5161f);box-shadow:0 5px 0 #6d0c13}
+.note{font-size:15px;color:var(--soft);margin:0}
+.note b{color:var(--ink)}
 textarea,input[type=text]{width:100%;border:2px solid #e4d8c6;border-radius:14px;background:#fff;color:var(--ink);font:500 17px/1.35 Rubik,sans-serif;padding:12px;resize:none}
 textarea:focus,input:focus{outline:none;border-color:var(--pine)}
-.row{display:flex;gap:8px;align-items:stretch}
+.row{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
 .row input{flex:1}
 .btn{appearance:none;border:2px solid var(--pine);background:transparent;color:var(--pine);font:700 15px Rubik,sans-serif;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
 .btn.solid{background:var(--pine);color:var(--cream)}
+.big{appearance:none;border:none;width:100%;min-height:58px;border-radius:16px;font:800 20px Rubik,sans-serif;cursor:pointer;touch-action:manipulation;color:#fff;background:linear-gradient(180deg,#e8303a,#a5161f);box-shadow:0 5px 0 #6d0c13}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #6d0c13}
 .link{appearance:none;border:none;background:none;color:var(--soft);text-decoration:underline;font:14px Rubik,sans-serif;cursor:pointer;padding:4px;align-self:center}
-.found-banner{text-align:center;font-weight:700;font-size:18px}
-.found-banner .t{display:block;font:700 34px/1.1 "Mountains of Christmas",Georgia,serif;color:var(--red)}
-.wait{text-align:center;color:var(--soft)}
-.wait b{color:var(--ink)}
-
-/* stats + sections */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 6px;text-align:center}
-.stat b{display:block;font-size:22px;color:var(--gold)}
+.stat b{display:block;font-size:20px;color:var(--gold)}
 .stat span{font-size:12px;opacity:.85}
 details.sec{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:2px 14px}
 details.sec summary{cursor:pointer;list-style:none;font-weight:700;padding:12px 0;display:flex;justify-content:space-between}
@@ -96,44 +108,92 @@ details.sec[open] summary::after{content:"▴"}
 .hitem{border-top:1px solid rgba(255,255,255,.12);padding-top:8px;font-size:14px}
 .hitem q{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}
 .hitem small{opacity:.75}
-.alerts{display:flex;flex-direction:column;gap:10px;padding-bottom:14px;font-size:14px}
-.alerts ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
-.alerts code{background:rgba(255,255,255,.14);border-radius:6px;padding:2px 6px;font-size:13px;word-break:break-all}
-.alerts .btn{border-color:var(--cream);color:var(--cream)}
-.alerts a{color:var(--gold)}
 .conn{text-align:center;font-size:13px;color:var(--gold)}
 
-/* pop-up alert */
-.pop{position:fixed;inset:0;z-index:60;background:rgba(5,20,14,.7);display:flex;align-items:center;justify-content:center;padding:20px}
+/* advent calendar */
+.adv-h{text-align:center;padding:6px 0 4px}
+.adv-h .gold{font-size:clamp(46px,13vw,64px)}
+.adv-h p{margin:0;font-size:14px;opacity:.8}
+.cal{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.door{position:relative;aspect-ratio:1;border-radius:12px;border:2px solid rgba(242,193,78,.7);background:linear-gradient(160deg,#b51e28,#7f1018);color:var(--gold);
+  font:700 26px/1 "Mountains of Christmas",Georgia,serif;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;padding:0;touch-action:manipulation;box-shadow:inset 0 0 0 3px rgba(0,0,0,.15)}
+.door:nth-child(even){background:linear-gradient(160deg,#1f7a4d,#0f4a2e)}
+.door.locked{opacity:.55;cursor:default}
+.door.today{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(242,193,78,.8)}
+.door img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.door .d{position:absolute;left:4px;top:3px;z-index:1;font:700 13px Rubik,sans-serif;background:rgba(0,0,0,.55);color:var(--gold);border-radius:6px;padding:1px 5px}
+.door .n{position:absolute;right:4px;bottom:3px;z-index:1;font:700 11px Rubik,sans-serif;background:var(--gold);color:#3a2604;border-radius:999px;padding:1px 6px}
+.door.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.extra{margin-top:16px}
+.extra h3{margin:0 0 8px;font-size:15px;opacity:.85}
+
+/* bottom bar */
+nav.bar{position:fixed;left:var(--rib);right:var(--rib);bottom:calc(var(--rib) + var(--sab));z-index:44;background:rgba(10,42,30,.96);border-top:1px solid rgba(242,193,78,.4);display:flex;justify-content:center;padding:6px 8px}
+nav.bar .in{display:flex;width:100%;max-width:420px}
+.tab{flex:1;appearance:none;border:none;background:none;color:rgba(251,246,236,.65);font:600 12px Rubik,sans-serif;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;cursor:pointer;touch-action:manipulation}
+.tab .e{font-size:22px;line-height:1.1}
+.tab.on{color:var(--gold)}
+
+/* pop-ups */
+.pop{position:fixed;inset:0;z-index:60;background:rgba(5,20,14,.75);display:flex;align-items:center;justify-content:center;padding:24px}
 .pop[hidden]{display:none}
-.pop .card{background:var(--cream);color:var(--ink);border-radius:24px;padding:24px 20px;max-width:380px;width:100%;text-align:center;box-shadow:0 0 0 6px var(--gold),0 0 0 12px var(--red),0 20px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px;animation:popin .35s cubic-bezier(.2,1.6,.4,1)}
-@keyframes popin{from{transform:scale(.6);opacity:0}}
-.pop .em{font-size:56px;line-height:1}
-.pop h2{margin:0;font:700 36px/1.05 "Mountains of Christmas",Georgia,serif;color:var(--red)}
-.pop p{margin:0;font-size:17px}
-#fx{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:70}
+.pop .card{background:var(--cream);color:var(--ink);border-radius:24px;padding:22px 18px;max-width:400px;width:100%;max-height:88vh;overflow:auto;text-align:center;box-shadow:0 0 0 6px var(--gold),0 0 0 12px var(--red),0 20px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px;animation:popin .45s cubic-bezier(.2,1.5,.4,1)}
+.pop .em{font-size:52px;line-height:1}
+.pop h2{margin:0;font:700 34px/1.05 "Mountains of Christmas",Georgia,serif;color:var(--red)}
+.pop p{margin:0;font-size:16px}
+.pop img{width:100%;border-radius:14px;display:block;background:#eee;min-height:120px}
+.pop .gold{font-size:34px;filter:none;-webkit-text-fill-color:#a8790f;color:#a8790f}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+.busy{position:fixed;inset:0;z-index:65;background:rgba(5,20,14,.7);display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:700;font-size:18px}
+.busy[hidden]{display:none}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 </head>
 <body>
 <div class="snow" id="snow" aria-hidden="true"></div>
-<div class="lights" aria-hidden="true"><svg id="lights" viewBox="0 0 400 64" preserveAspectRatio="none"></svg></div>
+<div class="frame" aria-hidden="true"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i>
+<svg class="bow" viewBox="0 0 200 200" aria-hidden="true">
+  <defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9c6f12"/><stop offset=".3" stop-color="#f7e08a"/><stop offset=".55" stop-color="#c9962a"/><stop offset=".75" stop-color="#fff3c4"/><stop offset="1" stop-color="#8a5f0c"/></linearGradient></defs>
+  <g transform="translate(100 92) rotate(18)" stroke="#7a5410" stroke-width="4" stroke-linejoin="round">
+    <path fill="url(#gb)" d="M0 0 C-22 -56 -88 -58 -82 -14 C-78 14 -32 12 0 0Z"/>
+    <path fill="url(#gb)" d="M0 0 C22 -56 88 -58 82 -14 C78 14 32 12 0 0Z"/>
+    <path fill="url(#gb)" d="M-4 6 C-18 40 -34 68 -48 90 L-28 84 L-20 104 C-8 78 2 44 2 10Z"/>
+    <path fill="url(#gb)" d="M4 6 C18 40 38 66 54 84 L34 82 L30 104 C14 78 2 44 -2 10Z"/>
+    <rect x="-15" y="-14" width="30" height="27" rx="9" fill="url(#gb)"/>
+  </g>
+</svg></div>
+<div class="lights" aria-hidden="true"><svg id="lights" viewBox="0 0 400 60" preserveAspectRatio="none"></svg></div>
+
 <main>
-  <header>
-    <div class="logo" id="logo" aria-hidden="true"></div>
-    <h1>THE PICKLE!</h1>
-    <div class="sub" id="sub"></div>
-  </header>
-  <div class="conn" id="conn" hidden></div>
-  <div class="me"><span>I'm</span><div class="toggle" id="meToggle"><button type="button" class="joe" data-me="joe">Joe</button><button type="button" class="pay" data-me="pay">Payton</button></div></div>
-  <div class="tinsel"></div>
-  <section class="gift"><div class="in" id="card"></div></section>
-  <div class="tinsel red"></div>
-  <div class="stats" id="stats"></div>
-  <details class="sec"><summary id="histSum">Past hunts</summary><div class="hist" id="hist"></div></details>
-  <details class="sec" id="alertSec"><summary>🔔 Phone alerts</summary><div class="alerts" id="alerts"></div></details>
+  <section class="page" id="p-pickle">
+    <div class="hero" id="hero"></div>
+    <div class="lower">
+      <div class="conn" id="conn" hidden></div>
+      <div class="me"><span>I'm</span><div class="toggle" id="meToggle"><button type="button" class="joe" data-me="joe">Joe</button><button type="button" class="pay" data-me="pay">Payton</button></div></div>
+      <div class="tinsel"></div>
+      <section class="gift"><div class="in" id="card"></div></section>
+      <div class="tinsel red"></div>
+      <div class="stats" id="stats"></div>
+      <details class="sec"><summary id="histSum">Past hunts</summary><div class="hist" id="hist"></div></details>
+    </div>
+  </section>
+
+  <section class="page" id="p-advent" hidden>
+    <div class="adv-h"><h2 class="gold">Advent Calendar</h2><p>Every pickle found, one selfie at a time</p></div>
+    <div class="cal" id="cal"></div>
+    <div class="extra" id="extra"></div>
+  </section>
 </main>
-<div class="pop" id="pop" hidden><div class="card"><div class="em" id="popEm"></div><h2 id="popT"></h2><p id="popP"></p><button class="big" id="popOk" type="button">Ho ho ho!</button></div></div>
+
+<nav class="bar"><div class="in">
+  <button type="button" class="tab" data-tab="pickle"><span class="e">🥒</span>The Pickle</button>
+  <button type="button" class="tab" data-tab="advent"><span class="e">🎄</span>Advent Calendar</button>
+</div></nav>
+
+<input type="file" id="cam" accept="image/*" capture="user" hidden>
+<div class="pop" id="pop" hidden><div class="card" id="popCard"></div></div>
+<div class="busy" id="busy" hidden>Wrapping your photo… 🎁</div>
 <canvas id="fx"></canvas>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -148,7 +208,6 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "28924665498",
   appId: "1:28924665498:web:0dfc95cd20c11d49e4c923"
 };
-const APP_URL='https://joewatkins044-lgtm.github.io/the-pickle/';
 const LOGO_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
 <linearGradient id="pk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8cc04a"/><stop offset=".55" stop-color="#5f9a2e"/><stop offset="1" stop-color="#3f7420"/></linearGradient>
@@ -184,170 +243,238 @@ const LOGO_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 </svg>`;
 (function(){
 "use strict";
-const VERSION='1';
+const VERSION='2';
 const conn=document.getElementById('conn');
 const PEOPLE={joe:'Joe',pay:'Payton'};
 const other=k=>k==='joe'?'pay':'joe';
+const NO_CLUE='The pickle has been found, wait for the next clue!';
 try{
 // ---- decorations ----
-(function(){const cols=['#ff3b3b','#f2c14e','#3fd16b','#4aa8ff','#ff7ad9'];let s='<path d="M0 8 Q 25 30 50 10 T 100 10 T 150 10 T 200 10 T 250 10 T 300 10 T 350 10 T 400 10" stroke="#0a2318" stroke-width="2.5" fill="none"/>';
-  for(let i=0;i<16;i++){const x=12+i*25,y=10+Math.abs(Math.sin((x/50)*Math.PI))*12+4,c=cols[i%cols.length];
-    s+=`<rect x="${x-3}" y="${y-2}" width="6" height="6" rx="1" fill="#2b2b2b"/><ellipse class="bulb" cx="${x}" cy="${y+14}" rx="6.5" ry="10" fill="${c}" style="filter:drop-shadow(0 0 6px ${c})"/>`}
+(function(){const cols=['#ff3b3b','#f2c14e','#3fd16b','#4aa8ff','#ff7ad9'];let s='<path d="M0 6 Q 25 28 50 8 T 100 8 T 150 8 T 200 8 T 250 8 T 300 8 T 350 8 T 400 8" stroke="#0a2318" stroke-width="2.5" fill="none"/>';
+  for(let i=0;i<16;i++){const x=12+i*25,y=8+Math.abs(Math.sin((x/50)*Math.PI))*12+4,c=cols[i%cols.length];
+    s+=`<rect x="${x-3}" y="${y-2}" width="6" height="6" rx="1" fill="#2b2b2b"/><ellipse class="bulb" cx="${x}" cy="${y+13}" rx="6" ry="9.5" fill="${c}" style="filter:drop-shadow(0 0 6px ${c})"/>`}
   document.getElementById('lights').innerHTML=s;
   let f='';for(let i=0;i<34;i++){const sz=3+Math.random()*5;f+=`<i style="left:${Math.random()*100}%;width:${sz}px;height:${sz}px;opacity:${.35+Math.random()*.5};--dx:${(Math.random()*60-30)|0}px;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*18}s"></i>`}
   document.getElementById('snow').innerHTML=f;
-  document.getElementById('logo').innerHTML=LOGO_SVG;
 })();
 
-let raw={}, me=null, loaded=false, armFound=false, armTimer=null, hideAnyway=false, editing=false;
-try{const m=localStorage.getItem('pk-me');if(m==='joe'||m==='pay')me=m}catch(e){}
+let state={current:null,history:{},round:0}, thumbs={}, me=null, tab='pickle', loaded=false, armFound=false, armTimer=null, hideAnyway=false, editing=false, lastClueKey=null, thumbsOn=false;
+try{const m=localStorage.getItem('pk-me');if(m==='joe'||m==='pay')me=m;const t=localStorage.getItem('pk-tab');if(t==='pickle'||t==='advent')tab=t}catch(e){}
 
+// ---- storage: Firebase, or this phone only if Firebase can't load ----
 let db=null;
+const local=()=>{try{return JSON.parse(localStorage.getItem('pk-local2'))||{}}catch(e){return {}}};
 if(window.firebase){
   firebase.initializeApp(FIREBASE_CONFIG);
   db=firebase.database().ref('pickle');
-  db.on('value',s=>{raw=s.val()||{};onData()},err=>{conn.hidden=false;conn.textContent='Can’t reach the database: '+err.message});
+  let got=0;const ready=()=>{if(++got>=3){loaded=true}render();checkPop()};
+  db.child('current').on('value',s=>{state.current=s.val();ready()},err=>{conn.hidden=false;conn.textContent='Can’t reach the database: '+err.message});
+  db.child('history').on('value',s=>{state.history=s.val()||{};ready()});
+  db.child('round').on('value',s=>{state.round=s.val()||0;ready()});
   firebase.database().ref('.info/connected').on('value',s=>{conn.hidden=!!s.val()||!loaded;conn.textContent='Reconnecting…'});
 }else{
-  try{raw=JSON.parse(localStorage.getItem('pk-local'))||{}}catch(e){raw={}}
-  conn.hidden=false;conn.textContent='Offline mode: saves on this phone only';setTimeout(onData,0);
+  const L=local();state={current:L.current||null,history:L.history||{},round:L.round||0};thumbs=L.thumbs||{};loaded=true;
+  conn.hidden=false;conn.textContent='Offline mode: saves on this phone only';
 }
 function update(upd){
   if(db)return db.update(upd);
-  for(const path in upd){const k=path.split('/');let o=raw;
+  const L=local();
+  for(const path in upd){const k=path.split('/');let o=L;
     for(let i=0;i<k.length-1;i++){if(typeof o[k[i]]!=='object'||!o[k[i]])o[k[i]]={};o=o[k[i]]}
     if(upd[path]==null)delete o[k[k.length-1]];else o[k[k.length-1]]=upd[path]}
-  try{localStorage.setItem('pk-local',JSON.stringify(raw))}catch(e){}onData();
+  try{localStorage.setItem('pk-local2',JSON.stringify(L))}catch(e){alert('This phone is out of space for offline photos.')}
+  state={current:L.current||null,history:L.history||{},round:L.round||0};thumbs=L.thumbs||{};render();checkPop();
+  return Promise.resolve();
 }
+function getFull(id){if(db)return db.child('photos/'+id).once('value').then(s=>s.val());return Promise.resolve((local().photos||{})[id]||null)}
+function watchThumbs(){if(thumbsOn||!db)return;thumbsOn=true;db.child('thumbs').on('value',s=>{thumbs=s.val()||{};renderAdvent()})}
+
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function dur(ms){ms=Math.max(0,ms);const m=Math.round(ms/60000);if(m<1)return 'under a minute';if(m<60)return m+'m';const h=Math.floor(m/60);if(h<24)return h+'h '+(m%60)+'m';const d=Math.floor(h/24);return d+'d '+(h%24)+'h'}
 function when(t){const d=new Date(t);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
 function ago(t){const ms=Date.now()-t;return ms<60000?'just now':dur(ms)+' ago'}
+const huntId=h=>'h'+h.hiddenAt;
 
-// ---- phone alerts through ntfy ----
-function topicFor(k){return ((raw.topics||{})[k])||''}
-function ensureTopics(){const upd={};for(const k of ['joe','pay'])if(!topicFor(k))upd['topics/'+k]='thepickle-'+k+'-'+Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,8);if(Object.keys(upd).length)update(upd)}
-function ping(k,title,message){const topic=topicFor(k);if(!topic)return Promise.resolve(false);
-  return fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic,title,message,tags:['cucumber','christmas_tree'],priority:4,click:APP_URL})}).then(r=>r.ok).catch(()=>false)}
-
-function onData(){
-  if(!loaded){loaded=true;ensureTopics()}
-  render();checkPop();
+// ---- opening screen ----
+const hero=document.getElementById('hero');
+function renderHero(){
+  const c=state.current,active=c&&!c.foundAt;
+  const key=active?(c.hiddenAt+'|'+c.clue+'|'+Object.keys(c.hints||{}).length+'|'+(c.hider===me)+'|'+armFound):('none|'+(c&&c.foundAt)+'|'+me+'|'+(c&&c.photo));
+  if(key===lastClueKey)return;const animate=!lastClueKey||lastClueKey.split('|')[0]!==key.split('|')[0]||lastClueKey.split('|')[1]!==key.split('|')[1];lastClueKey=key;
+  let h=`<div class="brand"><div class="logo">${LOGO_SVG}</div><h1>THE PICKLE!</h1></div>`;
+  if(!loaded){hero.innerHTML=h+'<p class="meta">Loading…</p>';lastClueKey=null;return}
+  if(active){
+    const len=(c.clue||'').length,cls=len>70?'long':len>34?'mid':'';
+    const hints=Object.entries(c.hints||{}).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
+    h+=`<div class="label">${esc(PEOPLE[c.hider])}'s clue${state.round?' · Hunt #'+state.round:''}</div>
+      <p class="gold clue ${cls}${animate?' pop-in':''}">${esc(c.clue)}</p>
+      ${hints.length?'<ul class="hints">'+hints.map(([id,x],i)=>`<li><b>Hint ${i+1}</b>${esc(x.text)}</li>`).join('')+'</ul>':''}
+      <div class="meta">Hidden ${ago(c.hiddenAt)}</div>`;
+    if(me&&c.hider===me)h+=`<button class="found ghost" type="button" disabled>You hid this one 🤫</button>`;
+    else h+=`<button class="found${armFound?' arm':''}" id="found" type="button">${armFound?'Tap again — say cheese! 📸':'Found it!'}</button>`;
+  }else{
+    h+=`<p class="gold clue mid${animate?' pop-in':''}">${NO_CLUE}</p>`;
+    if(c&&c.foundAt)h+=`<div class="meta">${esc(PEOPLE[c.foundBy])} found the last one in ${dur(c.foundAt-c.hiddenAt)}</div>`;
+    if(c&&c.foundAt&&me===c.foundBy&&!c.photo)h+=`<button class="found ghost" id="addPhoto" type="button">📸 Add your pickle selfie</button>`;
+  }
+  h+=`<div class="scrollcue">scroll for more ↓</div>`;
+  hero.innerHTML=h;
 }
 
-// ---- pop-up alerts (once per phone per event) ----
-function seenGet(){try{return JSON.parse(localStorage.getItem('pk-seen-'+me))||{}}catch(e){return {}}}
-function seenSet(key){const s=seenGet();s[key]=1;try{localStorage.setItem('pk-seen-'+me,JSON.stringify(s))}catch(e){}}
-function checkPop(){
-  const c=raw.current;if(!c||!me||!document.getElementById('pop').hidden)return;const s=seenGet();
-  if(c.foundAt&&c.hider===me&&!s['f'+c.hiddenAt]){seenSet('f'+c.hiddenAt);
-    showPop('🥒🎉',`${PEOPLE[c.foundBy]||'They'} found it!`,`It took ${dur(c.foundAt-c.hiddenAt)}. Now it's ${PEOPLE[c.foundBy]}'s turn to hide the pickle.`);celebrate();return}
-  if(!c.foundAt&&c.hider!==me&&!s['h'+c.hiddenAt]){seenSet('h'+c.hiddenAt);
-    showPop('🎁','The pickle is hidden!',`${PEOPLE[c.hider]} left you a clue. Happy hunting!`);return}
-  if(!c.foundAt&&c.hider!==me){const hs=Object.entries(c.hints||{});const last=hs.sort((a,b)=>(b[1].at||0)-(a[1].at||0))[0];
-    if(last&&!s['n'+last[0]]){seenSet('n'+last[0]);showPop('💡','New hint!',last[1].text)}}
-}
-function showPop(em,t,p){document.getElementById('popEm').textContent=em;document.getElementById('popT').textContent=t;document.getElementById('popP').textContent=p;document.getElementById('pop').hidden=false}
-document.getElementById('popOk').addEventListener('click',()=>{document.getElementById('pop').hidden=true;checkPop()});
-
-// ---- drawing the page ----
+// ---- lower section ----
 const card=document.getElementById('card');
 function hideForm(title){
   return `<span class="tag">${title}</span>
-  <textarea id="clueIn" rows="3" maxlength="200" placeholder="Write your clue… (e.g. Where the cold things sleep 🥶)"></textarea>
-  <button class="big red" id="postClue" type="button">🎁 Hide it &amp; post clue</button>`}
-function render(){
-  document.querySelectorAll('#meToggle button').forEach(b=>b.classList.toggle('on',b.dataset.me===me));
-  const c=raw.current, hist=Object.values(raw.history||{}).sort((a,b)=>(b.hiddenAt||0)-(a.hiddenAt||0));
-  const round=(raw.round||0);
-  document.getElementById('sub').textContent=round?`Hunt #${round}`:'Hide it. Clue it. Find it.';
-  const f=document.activeElement;const typing=f&&card.contains(f)&&(f.tagName==='TEXTAREA'||f.tagName==='INPUT');
-  if(!typing){
-  let h='';
-  if(!me){h='<span class="tag">Welcome</span><p class="wait" style="margin:0">Tap <b>Joe</b> or <b>Payton</b> above so the app knows who you are.</p>'}
-  else if(!c){h=hideForm('Who’s hiding first?')}
+  <textarea id="clueIn" rows="3" maxlength="160" placeholder="Write your clue… (e.g. Where the cold things sleep)"></textarea>
+  <button class="big" id="postClue" type="button">🎁 Hide it &amp; post clue</button>`}
+function renderCard(){
+  const f=document.activeElement;if(f&&card.contains(f)&&(f.tagName==='TEXTAREA'||f.tagName==='INPUT'))return;
+  const c=state.current;let h='';
+  if(!me)h='<span class="tag">Welcome</span><p class="note">Tap <b>Joe</b> or <b>Payton</b> above so the app knows who’s using this phone.</p>';
+  else if(!c)h=hideForm('Who’s hiding first?');
   else if(!c.foundAt){
-    const hints=Object.entries(c.hints||{}).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
-    const hintHtml=hints.length?'<ul class="hints">'+hints.map(([id,x],i)=>`<li><b>Hint ${i+1}</b>${esc(x.text)}</li>`).join('')+'</ul>':'';
     if(c.hider===me){
-      h=`<span class="tag">Your clue</span><div class="who-line">You hid the pickle ${ago(c.hiddenAt)} · waiting on ${PEOPLE[other(me)]}</div>`+
-        (editing?`<textarea id="editIn" rows="3" maxlength="200">${esc(c.clue)}</textarea><div class="row"><button class="btn solid" id="saveEdit" type="button">Save clue</button><button class="btn" id="cancelEdit" type="button">Cancel</button></div>`
-          :`<p class="clue">${esc(c.clue)}</p><button class="link" id="editClue" type="button">Edit clue</button>`)+
-        hintHtml+`<div class="row"><input type="text" id="hintIn" maxlength="140" placeholder="Add a hint…"><button class="btn solid" id="addHint" type="button">Add</button></div>`+
+      h=`<span class="tag">Your hunt</span><p class="note">You hid the pickle ${ago(c.hiddenAt)}. Waiting on <b>${PEOPLE[other(me)]}</b>.</p>`+
+        (editing?`<textarea id="editIn" rows="3" maxlength="160">${esc(c.clue)}</textarea><div class="row"><button class="btn solid" id="saveEdit" type="button">Save clue</button><button class="btn" id="cancelEdit" type="button">Cancel</button></div>`
+                :`<button class="btn" id="editClue" type="button">✏️ Edit clue</button>`)+
+        `<div class="row"><input type="text" id="hintIn" maxlength="140" placeholder="Add a hint…"><button class="btn solid" id="addHint" type="button">Add</button></div>`+
         `<button class="link" id="undoHide" type="button">Take it back (cancel this hunt)</button>`;
-    }else{
-      h=`<span class="tag">${PEOPLE[c.hider]}'s clue</span><div class="who-line">Hidden ${ago(c.hiddenAt)}</div><p class="clue">${esc(c.clue)}</p>`+hintHtml+
-        `<button class="big${armFound?' arm':''}" id="found" type="button">${armFound?'Tap again to confirm!':'🥒 FOUND IT!'}</button>`;
-    }
+    }else h=`<span class="tag">Hunt in progress</span><p class="note"><b>${PEOPLE[c.hider]}</b> hid the pickle ${ago(c.hiddenAt)}. The clue is at the top. Go find it!</p>`;
   }else{
     const finder=c.foundBy;
-    h=`<div class="found-banner"><span class="t">Found! 🎉</span>${PEOPLE[finder]} found ${PEOPLE[c.hider]}'s pickle in ${dur(c.foundAt-c.hiddenAt)}</div>`;
-    if(me===finder||hideAnyway)h+=hideForm('Your turn to hide');
-    else h+=`<p class="wait">Waiting for <b>${PEOPLE[finder]}</b> to hide the pickle…</p><button class="link" id="anyway" type="button">Hide it myself instead</button>`;
+    if(me===finder||hideAnyway)h=hideForm(me===finder?'Your turn to hide':'Hide it');
+    else h=`<span class="tag">Next up</span><p class="note">Waiting for <b>${PEOPLE[finder]}</b> to hide the pickle…</p><button class="link" id="anyway" type="button">Hide it myself instead</button>`;
   }
   card.innerHTML=h;
-  }
-
-  // stats
-  const all=hist.concat(c&&c.foundAt?[c]:[]),found={joe:0,pay:0};let fastest=null;
-  all.forEach(x=>{if(x.foundBy&&found[x.foundBy]!=null)found[x.foundBy]++;if(x.foundAt){const d=x.foundAt-x.hiddenAt;if(!fastest||d<fastest.d)fastest={d,by:x.foundBy}}});
+}
+function allHunts(){const c=state.current;return Object.entries(state.history||{}).map(([id,x])=>({...x,_id:id})).concat(c&&c.foundAt?[{...c,_id:'current'}]:[]).sort((a,b)=>(b.hiddenAt||0)-(a.hiddenAt||0))}
+function renderStats(){
+  const all=allHunts(),found={joe:0,pay:0};let fastest=null;
+  all.forEach(x=>{if(found[x.foundBy]!=null)found[x.foundBy]++;const d=x.foundAt-x.hiddenAt;if(!fastest||d<fastest.d)fastest={d,by:x.foundBy}});
   document.getElementById('stats').innerHTML=`<div class="stat"><b>${found.joe}</b><span>Joe found</span></div><div class="stat"><b>${found.pay}</b><span>Payton found</span></div><div class="stat"><b>${fastest?dur(fastest.d):'—'}</b><span>Fastest${fastest?' · '+PEOPLE[fastest.by]:''}</span></div>`;
   document.getElementById('histSum').textContent=`Past hunts (${all.length})`;
-  document.getElementById('hist').innerHTML=all.length?all.map(x=>`<div class="hitem"><q>${esc(x.clue)}</q><small>#${x.round||'?'} · ${PEOPLE[x.hider]} hid it ${x.hiddenAt?when(x.hiddenAt):''}${x.foundAt?` · ${PEOPLE[x.foundBy]} found it in ${dur(x.foundAt-x.hiddenAt)}`:''}</small></div>`).join(''):'<div class="hitem" style="border:none;opacity:.75">No hunts yet.</div>';
-
-  // alerts setup
-  const al=document.getElementById('alerts');
-  if(!me)al.innerHTML='<p style="margin:0">Pick who you are first.</p>';
-  else{const t=topicFor(me);al.innerHTML=`<p style="margin:0">Get a lock-screen notification when ${PEOPLE[other(me)]} finds your pickle, hides a new one, or adds a hint.</p>
-    <ol><li>Install <a href="https://apps.apple.com/us/app/ntfy/id1625396347" target="_blank" rel="noopener">ntfy</a> from the App Store (free) and allow notifications.</li>
-    <li>In ntfy tap <b>+</b>, paste your code below, and tap <b>Subscribe</b>:<br><code id="topic">${esc(t||'…')}</code></li>
-    <li>Tap <b>Send test alert</b> to check it works.</li></ol>
-    <div class="row"><button class="btn" id="copyTopic" type="button">Copy code</button><button class="btn" id="testAlert" type="button">Send test alert</button></div><small id="alertMsg"></small>`}
+  document.getElementById('hist').innerHTML=all.length?all.map(x=>`<div class="hitem"><q>${esc(x.clue)}</q><small>#${x.round||'?'} · ${PEOPLE[x.hider]} hid it ${when(x.hiddenAt)} · ${PEOPLE[x.foundBy]} found it in ${dur(x.foundAt-x.hiddenAt)}${x.photo?' · 📸':''}</small></div>`).join(''):'<div class="hitem" style="border:none;opacity:.75">No hunts yet.</div>';
 }
 
-// ---- actions ----
-document.addEventListener('click',async e=>{
+// ---- advent calendar ----
+function renderAdvent(){
+  if(tab!=='advent')return;
+  const now=new Date(),year=now.getMonth()===0?now.getFullYear()-1:now.getFullYear();
+  const byDay={},extra=[];
+  Object.entries(thumbs).forEach(([id,t])=>{const d=new Date(t.at);if(d.getFullYear()===year&&d.getMonth()===11&&d.getDate()<=25)(byDay[d.getDate()]=byDay[d.getDate()]||[]).push({id,...t});else extra.push({id,...t})});
+  let h='';
+  for(let d=1;d<=25;d++){const day=new Date(year,11,d),list=(byDay[d]||[]).sort((a,b)=>b.at-a.at),locked=day>now&&!list.length,isToday=day.toDateString()===now.toDateString();
+    h+=`<button type="button" class="door${locked?' locked':''}${isToday?' today':''}" data-day="${d}">`+
+      (list.length?`<img src="${list[0].img}" alt="Pickle selfie, December ${d}"><span class="d">${d}</span>${list.length>1?`<span class="n">${list.length}</span>`:''}`:(locked?`${d}<span class="d" style="background:none">🔒</span>`:d))+`</button>`}
+  document.getElementById('cal').innerHTML=h;
+  extra.sort((a,b)=>b.at-a.at);
+  document.getElementById('extra').innerHTML=extra.length?`<h3>More pickle selfies</h3><div class="cal">${extra.map(t=>`<button type="button" class="door" data-photo="${t.id}"><img src="${t.img}" alt=""><span class="d">${new Date(t.at).toLocaleDateString(undefined,{month:'numeric',day:'numeric'})}</span></button>`).join('')}</div>`:'';
+  window.__byDay=byDay;
+}
+function showPhotos(list){
+  const t=list[0];if(!t)return;
+  const html=list.map(x=>`<img id="ph-${x.id}" src="${x.img}" alt="Pickle selfie"><p><b>${esc(PEOPLE[x.by]||'')}</b> found ${esc(PEOPLE[x.hider]||'the')}'s pickle · ${when(x.at)}${x.took?' · took '+dur(x.took):''}</p>${x.clue?`<p class="gold">${esc(x.clue)}</p>`:''}`).join('<hr style="border:none;border-top:1px dashed #ddd;width:100%">');
+  openPop(`<div class="em">🎄</div>${html}<button class="big" id="popOk" type="button">Close</button>`);
+  list.forEach(x=>getFull(x.id).then(f=>{const el=document.getElementById('ph-'+x.id);if(f&&f.img&&el)el.src=f.img}));
+}
+
+// ---- pop-ups (each shown once per person) ----
+function seenGet(){try{return JSON.parse(localStorage.getItem('pk-seen-'+me))||{}}catch(e){return {}}}
+function seenSet(key){const s=seenGet();s[key]=1;try{localStorage.setItem('pk-seen-'+me,JSON.stringify(s))}catch(e){}}
+function openPop(html){document.getElementById('popCard').innerHTML=html;document.getElementById('pop').hidden=false}
+function closePop(){document.getElementById('pop').hidden=true;checkPop()}
+function checkPop(){
+  const c=state.current;if(!c||!me||!loaded||!document.getElementById('pop').hidden)return;const s=seenGet();
+  if(c.foundAt&&c.hider===me&&!s['f'+c.hiddenAt]){seenSet('f'+c.hiddenAt);
+    openPop(`<div class="em">🥒🎉</div><h2>${esc(PEOPLE[c.foundBy])} found it!</h2><p>It took ${dur(c.foundAt-c.hiddenAt)}. Check the Advent Calendar for the selfie.</p><button class="big" id="popOk" type="button">Ho ho ho!</button>`);celebrate();return}
+  if(!c.foundAt&&c.hider!==me&&!s['h'+c.hiddenAt]){seenSet('h'+c.hiddenAt);
+    openPop(`<div class="em">🎁</div><h2>A new pickle is hidden!</h2><p>${esc(PEOPLE[c.hider])} left you a clue at the top.</p><button class="big" id="popOk" type="button">Let’s hunt!</button>`);return}
+  if(!c.foundAt&&c.hider!==me){const last=Object.entries(c.hints||{}).sort((a,b)=>(b[1].at||0)-(a[1].at||0))[0];
+    if(last&&!s['n'+last[0]]){seenSet('n'+last[0]);openPop(`<div class="em">💡</div><h2>New hint!</h2><p>${esc(last[1].text)}</p><button class="big" id="popOk" type="button">Got it</button>`)}}
+}
+
+function render(){
+  document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!=='p-'+tab);
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===tab));
+  document.querySelectorAll('#meToggle button').forEach(b=>b.classList.toggle('on',b.dataset.me===me));
+  renderHero();renderCard();renderStats();
+  if(tab==='advent'){watchThumbs();renderAdvent()}
+}
+
+// ---- selfie: shrink, then save full photo + small thumbnail ----
+const cam=document.getElementById('cam');let photoFor=null;
+function openCamera(hunt){photoFor=hunt;cam.value='';cam.click()}
+function shrink(img,max,q){const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*s),h=Math.round(img.naturalHeight*s);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);return cv.toDataURL('image/jpeg',q)}
+function squareThumb(img,size){const m=Math.min(img.naturalWidth,img.naturalHeight),cv=document.createElement('canvas');cv.width=cv.height=size;
+  cv.getContext('2d').drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,size,size);return cv.toDataURL('image/jpeg',.72)}
+cam.addEventListener('change',()=>{
+  const file=cam.files&&cam.files[0],hunt=photoFor;if(!file||!hunt)return;
+  const busy=document.getElementById('busy');busy.hidden=false;
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    try{
+      const full=shrink(img,1280,.72),thumb=squareThumb(img,240),id=huntId(hunt),at=hunt.foundAt||Date.now();
+      const meta={by:hunt.foundBy||me,hider:hunt.hider,clue:hunt.clue||'',at,took:hunt.foundAt?hunt.foundAt-hunt.hiddenAt:null};
+      const upd={['photos/'+id]:{img:full,...meta},['thumbs/'+id]:{img:thumb,...meta}};
+      if(state.current&&state.current.hiddenAt===hunt.hiddenAt)upd['current/photo']=true;
+      else{const hk=Object.keys(state.history||{}).find(k=>state.history[k].hiddenAt===hunt.hiddenAt);if(hk)upd['history/'+hk+'/photo']=true}
+      Promise.resolve(update(upd)).then(()=>{busy.hidden=true;URL.revokeObjectURL(url);
+        openPop(`<div class="em">📸</div><h2>Saved!</h2><img src="${thumb}" alt=""><p>Your pickle selfie is on the Advent Calendar.</p><div class="row"><button class="big" id="goAdvent" type="button">See the calendar 🎄</button></div><button class="link" id="popOk" type="button">Close</button>`)})
+      .catch(err=>{busy.hidden=true;alert('Couldn’t save the photo: '+err.message)});
+    }catch(err){busy.hidden=true;alert('Couldn’t read that photo: '+err.message)}
+  };
+  img.onerror=()=>{busy.hidden=true;alert('Couldn’t open that photo. Try again.')};
+  img.src=url;
+});
+
+// ---- taps ----
+document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.me){me=t.dataset.me;try{localStorage.setItem('pk-me',me)}catch(err){}editing=false;hideAnyway=false;render();checkPop();return}
-  const c=raw.current;
-  if(t.id==='postClue'){
-    const clue=document.getElementById('clueIn').value.trim();if(!clue){document.getElementById('clueIn').focus();return}
-    const round=(raw.round||0)+1,upd={current:{hider:me,clue,hiddenAt:Date.now(),round},round};
-    if(c&&c.foundAt)upd['history/'+newId()]={hider:c.hider,clue:c.clue,hiddenAt:c.hiddenAt,foundAt:c.foundAt,foundBy:c.foundBy,round:c.round||round-1,hints:c.hints||null};
-    seenSet('h'+upd.current.hiddenAt);document.activeElement.blur();hideAnyway=false;update(upd);
-    ping(other(me),'🎁 The pickle is hidden!',`${PEOPLE[me]}'s clue: ${clue}`);return}
+  if(t.id==='popOk'){closePop();return}
+  if(t.id==='goAdvent'){closePop();tab='advent';try{localStorage.setItem('pk-tab',tab)}catch(err){}render();window.scrollTo(0,0);return}
+  if(t.dataset.tab){tab=t.dataset.tab;try{localStorage.setItem('pk-tab',tab)}catch(err){}render();window.scrollTo(0,0);return}
+  if(t.dataset.me){me=t.dataset.me;try{localStorage.setItem('pk-me',me)}catch(err){}editing=false;hideAnyway=false;lastClueKey=null;render();checkPop();return}
+  if(t.dataset.day){const list=(window.__byDay||{})[t.dataset.day]||[];
+    if(list.length)showPhotos(list.sort((a,b)=>b.at-a.at));else{t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake')}return}
+  if(t.dataset.photo){const x=thumbs[t.dataset.photo];if(x)showPhotos([{id:t.dataset.photo,...x}]);return}
+  const c=state.current;
   if(t.id==='found'){
-    if(!armFound){armFound=true;clearTimeout(armTimer);armTimer=setTimeout(()=>{armFound=false;render()},3000);render();return}
-    armFound=false;const now=Date.now(),hider=c.hider,hiddenAt=c.hiddenAt;
+    if(!me){document.querySelector('.me').scrollIntoView({behavior:'smooth',block:'center'});alert('Pick Joe or Payton first (just below).');return}
+    if(!armFound){armFound=true;clearTimeout(armTimer);armTimer=setTimeout(()=>{armFound=false;renderHero()},3500);renderHero();return}
+    armFound=false;const now=Date.now(),hiddenAt=c.hiddenAt,hunt={...c,foundAt:now,foundBy:me};
+    seenSet('f'+hiddenAt);
+    openCamera(hunt); // must happen right inside the tap for the camera to open
     const mark=cur=>{if(!cur||cur.foundAt||cur.hiddenAt!==hiddenAt)return;cur.foundAt=now;cur.foundBy=me;return cur};
     if(db)db.child('current').transaction(mark);else update({'current/foundAt':now,'current/foundBy':me});
-    celebrate();showPop('🥒🏆','You found it!',`Found in ${dur(now-hiddenAt)}. Your turn to hide it!`);
-    ping(hider,'🥒 Pickle found!',`${PEOPLE[me]} found your pickle in ${dur(now-hiddenAt)}.`);return}
-  if(t.id==='addHint'){const inp=document.getElementById('hintIn'),v=inp.value.trim();if(!v)return;const id=newId();seenSet('n'+id);inp.value='';inp.blur();
-    update({['current/hints/'+id]:{text:v,at:Date.now()}});ping(other(me),'💡 New pickle hint',v);return}
-  if(t.id==='editClue'){editing=true;render();setTimeout(()=>{const x=document.getElementById('editIn');if(x)x.focus()},50);return}
-  if(t.id==='cancelEdit'){editing=false;document.activeElement.blur();render();return}
+    celebrate();return}
+  if(t.id==='addPhoto'){openCamera(c);return}
+  if(t.id==='postClue'){
+    const clue=document.getElementById('clueIn').value.trim();if(!clue){document.getElementById('clueIn').focus();return}
+    const round=(state.round||0)+1,cur={hider:me,clue,hiddenAt:Date.now(),round},upd={current:cur,round};
+    if(c&&c.foundAt)upd['history/'+newId()]=c;
+    seenSet('h'+cur.hiddenAt);document.activeElement.blur();hideAnyway=false;update(upd);window.scrollTo({top:0,behavior:'smooth'});return}
+  if(t.id==='addHint'){const inp=document.getElementById('hintIn'),v=inp.value.trim();if(!v)return;const id=newId();seenSet('n'+id);inp.value='';inp.blur();update({['current/hints/'+id]:{text:v,at:Date.now()}});return}
+  if(t.id==='editClue'){editing=true;renderCard();setTimeout(()=>{const x=document.getElementById('editIn');if(x)x.focus()},50);return}
+  if(t.id==='cancelEdit'){editing=false;document.activeElement.blur();renderCard();return}
   if(t.id==='saveEdit'){const v=document.getElementById('editIn').value.trim();if(!v)return;editing=false;document.activeElement.blur();update({'current/clue':v});return}
   if(t.id==='undoHide'){if(!confirmTap(t,'Tap again to cancel the hunt'))return;
-    const last=Object.entries(raw.history||{}).sort((a,b)=>(b[1].hiddenAt||0)-(a[1].hiddenAt||0))[0];
-    const upd={current:null,round:Math.max(0,(raw.round||1)-1)};
-    if(last){upd.current=last[1];upd['history/'+last[0]]=null}  // go back to the previous found hunt
-    update(upd);return}
-  if(t.id==='anyway'){hideAnyway=true;render();return}
-  if(t.id==='copyTopic'){try{await navigator.clipboard.writeText(topicFor(me));t.textContent='Copied!'}catch(err){t.textContent='Hold the code to copy'}setTimeout(()=>{t.textContent='Copy code'},2000);return}
-  if(t.id==='testAlert'){const ok=await ping(me,'🎄 THE PICKLE!','Test alert. Notifications are working!');document.getElementById('alertMsg').textContent=ok?'Sent! Check your phone.':'Couldn’t send. Check your connection.';return}
+    const last=Object.entries(state.history||{}).sort((a,b)=>(b[1].hiddenAt||0)-(a[1].hiddenAt||0))[0];
+    const upd={current:last?last[1]:null,round:Math.max(0,(state.round||1)-1)};if(last)upd['history/'+last[0]]=null;update(upd);return}
+  if(t.id==='anyway'){hideAnyway=true;renderCard();return}
 });
+document.getElementById('pop').addEventListener('click',e=>{if(e.target.id==='pop')closePop()});
 const armed=new WeakMap();
 function confirmTap(btn,txt){if(armed.get(btn))return true;armed.set(btn,1);const old=btn.textContent;btn.textContent=txt;setTimeout(()=>{armed.delete(btn);btn.textContent=old},3000);return false}
-document.addEventListener('focusout',()=>setTimeout(()=>{const f=document.activeElement;if(!(f&&card.contains(f)))render()},0));
-setInterval(()=>{const f=document.activeElement;if(!(f&&card.contains(f)))render()},60000);
+document.addEventListener('focusout',()=>setTimeout(()=>{const f=document.activeElement;if(!(f&&card.contains(f)))renderCard()},0));
+setInterval(()=>{lastClueKey=lastClueKey&&lastClueKey+'~';render()},60000);
 
 // ---- confetti + pickles ----
 const cv=document.getElementById('fx'),cx=cv.getContext('2d');let parts=[],running=false;
 function celebrate(){
   const dpr=window.devicePixelRatio||1;cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
-  const cols=['#c8202b','#f2c14e','#3fd16b','#ffffff','#5f9a2e','#ff6b72'];
+  const cols=['#c8202b','#f2c14e','#3fd16b','#ffffff','#5f9a2e','#f7e08a'];
   for(let i=0;i<200;i++){const left=i%2===0;parts.push({x:left?-10:innerWidth+10,y:innerHeight*(.5+Math.random()*.35),vx:(left?1:-1)*(4+Math.random()*8),vy:-(9+Math.random()*10),w:6+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[i%cols.length],life:0,e:i%9===0?'🥒':(i%13===0?'🎄':null)})}
   if(!running){running=true;requestAnimationFrame(tick)}
 }
@@ -359,7 +486,7 @@ function tick(){cx.clearRect(0,0,innerWidth,innerHeight);
 // ---- pick up new versions automatically ----
 function checkVersion(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==VERSION){try{if(sessionStorage.getItem('pk-reloaded')===v)return;sessionStorage.setItem('pk-reloaded',v)}catch(e){}location.reload()}}).catch(()=>{})}
 checkVersion();document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkVersion();render();checkPop()}});
-render();
+render();checkPop();
 }catch(err){conn.hidden=false;conn.textContent='Error: '+err.message}
 })();
 </script>
